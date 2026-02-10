@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-DSS Complete | ระบบสนับสนุนการตัดสินใจเกษตรครบวงจร</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="styles-complete.css">
+</head>
+<body>
+    <div id="loading" class="loading">
+        <div class="loading-content">
+            <div class="loading-icon">🌾</div>
+            <h2>Agri-DSS Complete</h2>
+            <p>กำลังโหลดระบบครบวงจร...</p>
+            <div class="progress-bar"><div class="progress"></div></div>
+        </div>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="brand-icon">🎯</span>
+            <div>
+                <h1>Agri-DSS Complete</h1>
+                <span>Decision Support System</span>
+            </div>
+        </div>
+        <div class="nav-center">
+            <span>📍</span>
+            <select id="province"><option>จังหวัดพิษณุโลก</option></select>
+        </div>
+        <div class="nav-actions">
+            <div class="role-switcher">
+                <button class="role-btn active" data-role="farmer">👨‍🌾 เกษตรกร</button>
+                <button class="role-btn" data-role="government">🏛️ ภาครัฐ</button>
+                <button class="role-btn" data-role="business">💼 ภาคเอกชน</button>
+            </div>
+            <button class="nav-btn" onclick="system.showHelp()">❓</button>
+            <div class="user-info">
+                <span class="avatar">👤</span>
+                <span id="userName">ผู้ใช้งาน</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>เมนูหลัก</h3>
+                <p id="currentRole">เกษตรกร</p>
+            </div>
+            <nav class="sidebar-nav" id="sidebarMenu">
+                <!-- Populated by JS based on role -->
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status"><span class="dot online"></span>ออนไลน์</div>
+                <small>Version 3.0 Complete</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <!-- FARMER DASHBOARD -->
+            <div id="farmerDashboard" class="dashboard active">
+                <div class="page-header">
+                    <div>
+                        <h1>👨‍🌾 แดชบอร์ดเกษตรกร</h1>
+                        <p>ระบบช่วยตัดสินใจสำหรับเกษตรกร</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">🗺️</div>
+                        <div>
+                            <h3>พื้นที่ของฉัน</h3>
+                            <p class="stat-value"><span id="farmerArea">15.5</span> ไร่</p>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon">🌾</div>
+                        <div>
+                            <h3>พืชที่ปลูก</h3>
+                            <p class="stat-value"><span id="farmerCrops">3</span> ชนิด</p>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">💰</div>
+                        <div>
+                            <h3>รายได้คาดการณ์</h3>
+                            <p class="stat-value"><span id="farmerIncome">245,000</span> ฿</p>
+                        </div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-icon">⚠️</div>
+                        <div>
+                            <h3>การแจ้งเตือน</h3>
+                            <p class="stat-value"><span id="farmerAlerts">2</span> รายการ</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🌦️ พยากรณ์อากาศ 7 วัน</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="weatherForecast" class="weather-grid"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>⚠️ การแจ้งเตือน</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="farmerAlertsList" class="alerts-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🌾 พืชที่แนะนำสำหรับพื้นที่ของคุณ</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="recommendedCrops" class="crops-recommend"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💹 ราคาตลาดวันนี้</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="todayPrices"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🗺️ แผนที่แปลงเกษตร</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="farmMap" style="height: 300px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GOVERNMENT DASHBOARD -->
+            <div id="governmentDashboard" class="dashboard">
+                <div class="page-header">
+                    <div>
+                        <h1>🏛️ แดชบอร์ดภาครัฐ</h1>
+                        <p>ระบบวิเคราะห์และนโยบายภาครัฐ</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">📊</div>
+                        <div>
+                            <h3>พื้นที่เกษตรทั้งหมด</h3>
+                            <p class="stat-value">850,000 ไร่</p>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon">👨‍🌾</div>
+                        <div>
+                            <h3>เกษตรกรจดทะเบียน</h3>
+                            <p class="stat-value">85,432 คน</p>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">💰</div>
+                        <div>
+                            <h3>มูลค่าผลผลิตรวม</h3>
+                            <p class="stat-value">15.8 พันล้าน</p>
+                        </div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-icon">⚠️</div>
+                        <div>
+                            <h3>พื้นที่เสี่ยง</h3>
+                            <p class="stat-value">12,500 ไร่</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📈 การกระจายพื้นที่เกษตร</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="govAreaChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📊 มูลค่าผลผลิตรายอำเภอ</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="govValueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🗺️ แผนที่เกษตรกรรมจังหวัด</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="govMap" style="height: 400px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUSINESS DASHBOARD -->
+            <div id="businessDashboard" class="dashboard">
+                <div class="page-header">
+                    <div>
+                        <h1>💼 แดชบอร์ดภาคเอกชน</h1>
+                        <p>ข้อมูลเชิงธุรกิจและโอกาสทางการตลาด</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon">📦</div>
+                        <div>
+                            <h3>อุปทานรวม (เดือนนี้)</h3>
+                            <p class="stat-value">45,000 ตัน</p>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon">🏪</div>
+                        <div>
+                            <h3>อุปสงค์ตลาด</h3>
+                            <p class="stat-value">52,000 ตัน</p>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon">📈</div>
+                        <div>
+                            <h3>โอกาสทางการตลาด</h3>
+                            <p class="stat-value">7,000 ตัน</p>
+                        </div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-icon">💹</div>
+                        <div>
+                            <h3>ดัชนีราคา</h3>
+                            <p class="stat-value">+12.5%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📊 อุปสงค์-อุปทาน</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="bizSupplyDemandChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>💹 แนวโน้มราคา 30 วัน</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="bizPriceTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📈 คาดการณ์ผลผลิต 6 เดือน</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="bizForecastChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODULES PAGES -->
+            <div id="modulesContainer">
+                <!-- Suitability Module -->
+                <div id="suitabilityPage" class="page">
+                    <div class="page-header">
+                        <h1>🗺️ ประเมินความเหมาะสมของพื้นที่</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>📌 ข้อมูลพื้นที่</h3></div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Latitude *</label>
+                                    <input type="number" id="lat" value="16.8219" step="0.0001">
+                                </div>
+                                <div class="form-group">
+                                    <label>Longitude *</label>
+                                    <input type="number" id="lng" value="100.2659" step="0.0001">
+                                </div>
+                                <div class="form-group">
+                                    <label>พื้นที่ (ไร่) *</label>
+                                    <input type="number" id="area" value="10" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label>ระบบชลประทาน</label>
+                                    <select id="irrigation">
+                                        <option value="none">ไม่มี</option>
+                                        <option value="canal">ระบบคลอง</option>
+                                        <option value="pump">ระบบสูบน้ำ</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" onclick="system.analyzeSuitability()">🔍 วิเคราะห์</button>
+                                <button class="btn btn-outline" onclick="system.reset()">🔄 รีเซ็ต</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="suitabilityResults" class="hidden">
+                        <div class="card">
+                            <div class="card-header"><h3>🗺️ แผนที่และชั้นข้อมูล</h3></div>
+                            <div class="card-body">
+                                <div class="map-controls">
+                                    <label><input type="checkbox" id="layerSoil" checked> ชั้นข้อมูลดิน</label>
+                                    <label><input type="checkbox" id="layerWater" checked> แหล่งน้ำ</label>
+                                    <label><input type="checkbox" id="layerRisk"> เขตเสี่ยง</label>
+                                </div>
+                                <div id="suitMap" style="height: 400px;"></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🏆 ผลการจัดอันดับ</h3>
+                                <span class="badge info">Explainable AI</span>
+                            </div>
+                            <div class="card-body">
+                                <div id="rankings"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fertilizer Calculator -->
+                <div id="fertilizerPage" class="page">
+                    <div class="page-header">
+                        <h1>🧪 เครื่องคำนวณปุ๋ย NPK</h1>
+                    </div>
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header"><h3>📝 ข้อมูลพื้นที่</h3></div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>ชนิดพืช</label>
+                                    <select id="fertCrop" onchange="system.calcFertilizer()">
+                                        <option value="">เลือกพืช...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>พื้นที่ (ไร่)</label>
+                                    <input type="number" id="fertArea" value="10" onchange="system.calcFertilizer()">
+                                </div>
+                                <div class="form-group">
+                                    <label>pH ดิน</label>
+                                    <input type="number" id="fertPH" value="6.5" step="0.1" onchange="system.calcFertilizer()">
+                                </div>
+                                <div class="form-group">
+                                    <label>อินทรียวัตถุ (%)</label>
+                                    <input type="number" id="fertOM" value="2.5" step="0.1" onchange="system.calcFertilizer()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><h3>📊 ผลการคำนวณ</h3></div>
+                            <div class="card-body">
+                                <div id="fertResults"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crops Database (10+ crops) -->
+                <div id="cropsPage" class="page">
+                    <div class="page-header">
+                        <h1>🌾 ฐานข้อมูลพืชเศรษฐกิจ (12 ชนิด)</h1>
+                    </div>
+                    <div id="cropsGrid" class="crops-grid"></div>
+                </div>
+
+                <!-- Soil Data -->
+                <div id="soilPage" class="page">
+                    <div class="page-header">
+                        <h1>🏜️ ข้อมูลดิน</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header"><h3>🗺️ แผนที่ดิน</h3></div>
+                        <div class="card-body">
+                            <div id="soilMap" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                    <div id="soilDetails" class="grid-2"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="system.closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script src="database-complete.js"></script>
+    <script src="app-complete.js"></script>
+</body>
+</html>
